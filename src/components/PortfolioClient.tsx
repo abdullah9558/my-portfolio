@@ -1,0 +1,782 @@
+"use client";
+
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import {
+  CERTIFICATIONS,
+  EXPERIENCE,
+  METRICS,
+  NAV_ITEMS,
+  PRINCIPLES,
+  PROFILE,
+  PROJECT_FILTERS,
+  PROJECTS,
+  SKILL_GROUPS,
+} from "@/data/portfolio";
+
+type ProjectFilterId = (typeof PROJECT_FILTERS)[number]["id"];
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+}
+
+export function PortfolioClient() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("overview");
+  const [activeExpId, setActiveExpId] = useState<string>("alertli");
+  const [showAllExp, setShowAllExp] = useState<boolean>(false);
+  const [activeProjectFilter, setActiveProjectFilter] =
+    useState<ProjectFilterId>("all");
+
+  // Lightbox state
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Contact form state
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [formStatus, setFormStatus] = useState<
+    "idle" | "submitting" | "sent" | "error"
+  >("idle");
+  const [statusMessage, setStatusMessage] = useState("");
+
+  // Scrollspy
+  useEffect(() => {
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-section]")
+    );
+    if (!sections.length || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute("id");
+            if (id) setActiveSection(id);
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  // Escape key & scroll lock for lightbox
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        setLightboxOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = lightboxOpen ? "hidden" : "";
+    if (lightboxOpen) {
+      lightboxCloseRef.current?.focus();
+    } else if (lastTriggerRef.current) {
+      lastTriggerRef.current.focus();
+      lastTriggerRef.current = null;
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [lightboxOpen]);
+
+  const visibleExperience = showAllExp
+    ? EXPERIENCE
+    : EXPERIENCE.filter((item) => item.id === activeExpId);
+
+  const visibleProjects =
+    activeProjectFilter === "all"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === activeProjectFilter);
+
+  async function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const nextErrors: FormErrors = {};
+    if (!name.trim()) nextErrors.name = "Please enter your name.";
+    if (!email.trim()) {
+      nextErrors.email = "Please enter your email address.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+    if (!subject.trim()) nextErrors.subject = "Please add a subject.";
+    if (!message.trim() || message.trim().length < 10) {
+      nextErrors.message =
+        "Please write a brief message (at least 10 characters).";
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setFormStatus("error");
+      setStatusMessage("Please fix the highlighted fields before sending.");
+      return;
+    }
+
+    setFormStatus("submitting");
+    setStatusMessage("Sending your message...");
+
+    try {
+      const res = await fetch(
+        `https://formsubmit.co/ajax/${PROFILE.email}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            company: company.trim() || "Not specified",
+            _subject: `[Portfolio] ${subject.trim()}`,
+            message: message.trim(),
+          }),
+        }
+      );
+
+      if (!res.ok) throw new Error("Submission failed");
+
+      setFormStatus("sent");
+      setStatusMessage("Thanks for reaching out — your message has been sent.");
+      setName("");
+      setEmail("");
+      setCompany("");
+      setSubject("");
+      setMessage("");
+      setErrors({});
+    } catch {
+      setFormStatus("error");
+      setStatusMessage(
+        `Could not submit right now. Please email ${PROFILE.email} directly.`
+      );
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      {/* MOBILE TOP BAR */}
+      <header className="mobile-header">
+        <div className="mobile-header-inner">
+          <div className="mobile-brand">
+            <button
+              type="button"
+              className="avatar-trigger"
+              onClick={(e) => {
+                lastTriggerRef.current = e.currentTarget;
+                setLightboxOpen(true);
+              }}
+              aria-label="Expand profile picture"
+              title="Click to expand photo"
+            >
+              <img
+                src={PROFILE.avatarSrc}
+                alt={PROFILE.name}
+                className="mobile-avatar"
+              />
+            </button>
+            <a href="#overview" onClick={() => setMobileMenuOpen(false)}>
+              <span className="mobile-brand-name">{PROFILE.name}</span>
+              <span className="mobile-brand-role">{PROFILE.role}</span>
+            </a>
+          </div>
+
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-drawer"
+            aria-label={
+              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <div id="mobile-drawer" className="mobile-drawer">
+            <nav className="mobile-nav" aria-label="Mobile navigation">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="mobile-drawer-footer">
+              <a
+                href={PROFILE.resumeHref}
+                download
+                className="btn btn--primary"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Download Resume
+              </a>
+              <div className="sidebar-links">
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* FIXED NON-SCROLLABLE LEFT SIDEBAR */}
+      <aside className="sidebar" aria-label="Profile and navigation">
+        <div className="sidebar-top">
+          <div className="sidebar-profile">
+            <button
+              type="button"
+              className="avatar-trigger avatar-trigger--sidebar"
+              onClick={(e) => {
+                lastTriggerRef.current = e.currentTarget;
+                setLightboxOpen(true);
+              }}
+              aria-label="Expand profile picture"
+              title="Click to expand photo"
+            >
+              <img
+                src={PROFILE.avatarSrc}
+                alt={PROFILE.name}
+                className="sidebar-avatar"
+              />
+            </button>
+            <h1 className="sidebar-name">{PROFILE.name}</h1>
+            <p className="sidebar-role">{PROFILE.role}</p>
+            <p className="sidebar-location">{PROFILE.location}</p>
+          </div>
+
+          <nav className="sidebar-nav" aria-label="Section navigation">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={activeSection === item.id ? "is-active" : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div className="sidebar-footer">
+          <a
+            href={PROFILE.resumeHref}
+            download
+            className="btn btn--primary btn--full"
+          >
+            Download Resume
+          </a>
+          <div className="sidebar-links">
+            <a href={`mailto:${PROFILE.email}`}>Email</a>
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN CONTENT */}
+      <main id="main-content" className="main-content">
+        <div className="content-wrap">
+          {/* OVERVIEW */}
+          <section id="overview" className="section" data-section>
+            <p className="section-label">Quality Engineering &amp; Automation</p>
+            <h2 className="hero-heading">
+              Safeguarding software quality across web, mobile, gaming, AI, and
+              enterprise platforms.
+            </h2>
+            <p className="lead-copy">
+              I am a Senior Software Quality Assurance Engineer with ~4 years of
+              dedicated QA experience in manual testing, API &amp; security
+              validation, performance testing, and Playwright automation —
+              supported by nearly two years of prior web development in ReactJS
+              and GIS applications.
+            </p>
+            <p className="lead-copy">
+              Across Alertli, OneScreen Solutions, weRplay, Emumba, and
+              Metavystic, I have combined risk-based testing, automated
+              regression suites, and AI-assisted QA workflows to help
+              engineering teams ship faster with higher release confidence.
+            </p>
+
+            <div className="hero-actions">
+              <a href="#projects" className="btn btn--primary">
+                View Selected Work
+              </a>
+              <a href="#contact" className="btn btn--secondary">
+                Get in Touch
+              </a>
+            </div>
+
+            <dl className="metrics-row">
+              {METRICS.map((metric) => (
+                <div key={metric.label}>
+                  <dd className="metric-val">{metric.value}</dd>
+                  <dt className="metric-label">{metric.label}</dt>
+                </div>
+              ))}
+            </dl>
+
+            <div className="education-block">
+              <div>
+                <p className="education-degree">Bachelors in Geo-Informatics</p>
+                <p className="education-school">
+                  PMAS Arid Agriculture University Rawalpindi
+                </p>
+              </div>
+              <span className="education-years">2017 – 2022</span>
+            </div>
+          </section>
+
+          {/* EXPERIENCE */}
+          <section id="experience" className="section" data-section>
+            <p className="section-label">Experience</p>
+            <h2 className="section-heading">Career history</h2>
+            <p className="section-intro">
+              Select a company to view role details, or expand the full
+              timeline.
+            </p>
+
+            <div className="controls-bar">
+              <div
+                className="tab-strip"
+                role="tablist"
+                aria-label="Experience by company"
+              >
+                {EXPERIENCE.map((item) => {
+                  const isActive = !showAllExp && activeExpId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`tab-link ${isActive ? "is-active" : ""}`}
+                      onClick={() => {
+                        setShowAllExp(false);
+                        setActiveExpId(item.id);
+                      }}
+                    >
+                      {item.tabLabel}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                className="toggle-text-btn"
+                onClick={() => setShowAllExp((prev) => !prev)}
+              >
+                {showAllExp ? "Switch to tabbed view" : "View all 6 roles"}
+              </button>
+            </div>
+
+            <div className="exp-list">
+              {visibleExperience.map((item) => (
+                <article key={item.id} className="exp-entry">
+                  <div className="exp-header">
+                    <div>
+                      <h3 className="exp-role">{item.role}</h3>
+                      <p className="exp-company">{item.company}</p>
+                    </div>
+                    <span className="exp-dates">{item.dates}</span>
+                  </div>
+                  {item.project && (
+                    <p className="exp-project">{item.project}</p>
+                  )}
+                  <ul className="clean-bullets">
+                    {item.bullets.map((bullet) => (
+                      <li key={bullet.slice(0, 32)}>{bullet}</li>
+                    ))}
+                  </ul>
+                  <p className="meta-stack">{item.stack}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* SELECTED WORK */}
+          <section id="projects" className="section" data-section>
+            <p className="section-label">Selected Work</p>
+            <h2 className="section-heading">
+              Key products &amp; QA initiatives
+            </h2>
+
+            <div className="controls-bar">
+              <div className="tab-strip" role="group" aria-label="Filter projects">
+                {PROJECT_FILTERS.map((filter) => (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    className={`tab-link ${
+                      activeProjectFilter === filter.id ? "is-active" : ""
+                    }`}
+                    onClick={() => setActiveProjectFilter(filter.id)}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="projects-grid">
+              {visibleProjects.map((project) => (
+                <article key={project.id} className="project-card">
+                  <div>
+                    <div className="project-eyebrow">
+                      <span className="project-org">{project.organization}</span>
+                      <span className="project-outcome">{project.outcome}</span>
+                    </div>
+                    <h3 className="project-title">{project.title}</h3>
+                    <p className="project-desc">{project.description}</p>
+                    <ul className="clean-bullets">
+                      {project.bullets.map((b) => (
+                        <li key={b.slice(0, 28)}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="project-foot">{project.stack}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* SKILLS & APPROACH */}
+          <section id="skills" className="section" data-section>
+            <p className="section-label">Skills &amp; Approach</p>
+            <h2 className="section-heading">Technical toolkit</h2>
+
+            <div className="skills-grid">
+              {SKILL_GROUPS.map((group) => (
+                <div key={group.title} className="skill-group">
+                  <h3 className="skill-group-title">{group.title}</h3>
+                  <p className="skill-group-desc">{group.description}</p>
+                  <p className="skill-group-items">{group.items}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="approach-block">
+              <h3 className="subheading">How I approach quality</h3>
+              <div className="principles-list">
+                {PRINCIPLES.map((p) => (
+                  <div key={p.title}>
+                    <h4 className="principle-title">{p.title}</h4>
+                    <p className="principle-desc">{p.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* CERTIFICATIONS */}
+          <section id="certifications" className="section" data-section>
+            <p className="section-label">Credentials</p>
+            <h2 className="section-heading">Certifications</h2>
+
+            <ul className="certs-list">
+              {CERTIFICATIONS.map((cert) => (
+                <li key={cert.name} className="cert-item">
+                  <span className="cert-name">{cert.name}</span>
+                  <span className="cert-meta">{cert.issuer}</span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="exploring-note">
+              <strong>Current focus:</strong> Advancing into deeper Automation
+              QA and AI Quality Engineering — Playwright cloud testing, API
+              contract validation, GitLab CI/CD quality gates, and LLM
+              evaluation.
+            </p>
+          </section>
+
+          {/* CONTACT */}
+          <section id="contact" className="section" data-section>
+            <p className="section-label">Contact</p>
+            <h2 className="section-heading">Get in touch</h2>
+            <p className="section-intro">
+              Open to Senior SQA, Automation QA, and AI Quality Engineering
+              roles. I typically reply within one business day.
+            </p>
+
+            <div className="contact-layout">
+              <div className="contact-details">
+                <div>
+                  <span className="contact-row-label">Email</span>
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="contact-row-val"
+                  >
+                    {PROFILE.email}
+                  </a>
+                </div>
+                <div>
+                  <span className="contact-row-label">Phone</span>
+                  <a href={PROFILE.phoneHref} className="contact-row-val">
+                    {PROFILE.phone}
+                  </a>
+                </div>
+                <div>
+                  <span className="contact-row-label">Location</span>
+                  <span className="contact-row-val">{PROFILE.location}</span>
+                </div>
+                <div>
+                  <span className="contact-row-label">Profiles</span>
+                  <div className="sidebar-links" style={{ marginTop: "0.25rem" }}>
+                    <a
+                      href={PROFILE.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      LinkedIn
+                    </a>
+                    <a
+                      href={PROFILE.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      GitHub
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <form
+                action={PROFILE.formAction}
+                method="POST"
+                noValidate
+                onSubmit={handleFormSubmit}
+                className="form-card"
+              >
+                <div className="form-grid">
+                  <div>
+                    <label htmlFor="contact-name" className="field-label">
+                      Name <span className="req">*</span>
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (errors.name)
+                          setErrors((prev) => ({ ...prev, name: undefined }));
+                      }}
+                      placeholder="Your name"
+                      aria-invalid={Boolean(errors.name)}
+                      className="field-input"
+                    />
+                    {errors.name && (
+                      <p className="field-error">{errors.name}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-email" className="field-label">
+                      Email <span className="req">*</span>
+                    </label>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (errors.email)
+                          setErrors((prev) => ({ ...prev, email: undefined }));
+                      }}
+                      placeholder="you@company.com"
+                      aria-invalid={Boolean(errors.email)}
+                      className="field-input"
+                    />
+                    {errors.email && (
+                      <p className="field-error">{errors.email}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-company" className="field-label">
+                      Company
+                    </label>
+                    <input
+                      id="contact-company"
+                      name="company"
+                      type="text"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder="Optional"
+                      className="field-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-subject" className="field-label">
+                      Subject <span className="req">*</span>
+                    </label>
+                    <input
+                      id="contact-subject"
+                      name="subject"
+                      type="text"
+                      required
+                      value={subject}
+                      onChange={(e) => {
+                        setSubject(e.target.value);
+                        if (errors.subject)
+                          setErrors((prev) => ({
+                            ...prev,
+                            subject: undefined,
+                          }));
+                      }}
+                      placeholder="Role or inquiry"
+                      aria-invalid={Boolean(errors.subject)}
+                      className="field-input"
+                    />
+                    {errors.subject && (
+                      <p className="field-error">{errors.subject}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="form-msg-block">
+                  <label htmlFor="contact-message" className="field-label">
+                    Message <span className="req">*</span>
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={5}
+                    required
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      if (errors.message)
+                        setErrors((prev) => ({ ...prev, message: undefined }));
+                    }}
+                    placeholder="Tell me about the role or project..."
+                    aria-invalid={Boolean(errors.message)}
+                    className="field-textarea"
+                  />
+                  {errors.message && (
+                    <p className="field-error">{errors.message}</p>
+                  )}
+                </div>
+
+                <div className="form-actions">
+                  <button
+                    type="submit"
+                    disabled={formStatus === "submitting"}
+                    className="btn btn--primary"
+                  >
+                    {formStatus === "submitting"
+                      ? "Sending..."
+                      : "Send message"}
+                  </button>
+                  <p className="form-direct">
+                    Or email{" "}
+                    <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+                  </p>
+                </div>
+
+                <div
+                  className={`form-status ${
+                    formStatus === "sent"
+                      ? "form-status--ok"
+                      : formStatus === "error"
+                      ? "form-status--err"
+                      : ""
+                  }`}
+                  aria-live="polite"
+                >
+                  {statusMessage}
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <footer className="site-footer">
+            <p>© {new Date().getFullYear()} {PROFILE.name}</p>
+            <p>{PROFILE.location}</p>
+          </footer>
+        </div>
+      </main>
+
+      {/* FULL PORTRAIT LIGHTBOX */}
+      <div
+        id="photo-lightbox"
+        className={`lightbox ${lightboxOpen ? "is-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Muhammad Abdullah full portrait"
+        aria-hidden={!lightboxOpen}
+      >
+        <div
+          className="lightbox-backdrop"
+          onClick={() => setLightboxOpen(false)}
+        />
+        <div className="lightbox-content">
+          <button
+            ref={lightboxCloseRef}
+            type="button"
+            className="lightbox-close"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Close expanded photo"
+          >
+            <X size={16} />
+          </button>
+          <img
+            src={PROFILE.fullPhotoSrc}
+            alt="Muhammad Abdullah — Full Portrait"
+            className="lightbox-img"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
