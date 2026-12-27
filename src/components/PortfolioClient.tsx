@@ -96,6 +96,16 @@ export function PortfolioClient() {
     };
   }, [lightboxOpen]);
 
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("sent") === "1"
+    ) {
+      setFormStatus("sent");
+      setStatusMessage("Thanks for reaching out — your message has been sent.");
+    }
+  }, []);
+
   const visibleExperience = showAllExp
     ? EXPERIENCE
     : EXPERIENCE.filter((item) => item.id === activeExpId);
@@ -105,8 +115,7 @@ export function PortfolioClient() {
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === activeProjectFilter);
 
-  async function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
     const nextErrors: FormErrors = {};
     if (!name.trim()) nextErrors.name = "Please enter your name.";
     if (!email.trim()) {
@@ -122,49 +131,14 @@ export function PortfolioClient() {
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
+      e.preventDefault();
       setFormStatus("error");
       setStatusMessage("Please fix the highlighted fields before sending.");
       return;
     }
 
     setFormStatus("submitting");
-    setStatusMessage("Sending your message...");
-
-    try {
-      const res = await fetch(
-        `https://formsubmit.co/ajax/${PROFILE.email}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            company: company.trim() || "Not specified",
-            _subject: `[Portfolio] ${subject.trim()}`,
-            message: message.trim(),
-          }),
-        }
-      );
-
-      if (!res.ok) throw new Error("Submission failed");
-
-      setFormStatus("sent");
-      setStatusMessage("Thanks for reaching out — your message has been sent.");
-      setName("");
-      setEmail("");
-      setCompany("");
-      setSubject("");
-      setMessage("");
-      setErrors({});
-    } catch {
-      setFormStatus("error");
-      setStatusMessage(
-        `Could not submit right now. Please email ${PROFILE.email} directly.`
-      );
-    }
+    setStatusMessage("Submitting your message...");
   }
 
   return (
@@ -592,6 +566,17 @@ export function PortfolioClient() {
                 onSubmit={handleFormSubmit}
                 className="form-card"
               >
+                <input
+                  type="hidden"
+                  name="_subject"
+                  value={subject.trim() ? `[Portfolio] ${subject.trim()}` : "New Portfolio Inquiry"}
+                />
+                <input type="hidden" name="_template" value="table" />
+                <input
+                  type="hidden"
+                  name="_next"
+                  value="https://abdullah9558.github.io/my-portfolio/?sent=1#contact"
+                />
                 <div className="form-grid">
                   <div>
                     <label htmlFor="contact-name" className="field-label">
