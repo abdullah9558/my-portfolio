@@ -18,8 +18,8 @@ yarn-debug.log*
 pnpm-debug.log*
 
 # env files
-.env*
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+config.bat
