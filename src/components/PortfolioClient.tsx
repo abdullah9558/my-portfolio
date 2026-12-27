@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Menu, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Mail, Menu, X } from "lucide-react";
 import {
   CERTIFICATIONS,
   EXPERIENCE,
@@ -338,34 +338,114 @@ export function PortfolioClient() {
       {/* MAIN CONTENT */}
       <main id="main-content" className="main-content">
         <div className="content-wrap">
-          {/* OVERVIEW */}
+          {/* OVERVIEW / HERO */}
           <section id="overview" className="section" data-section>
-            <p className="section-label">Quality Engineering &amp; Automation</p>
-            <h2 className="hero-heading">
-              Safeguarding software quality across web, mobile, gaming, AI, and
-              enterprise platforms.
-            </h2>
-            <p className="lead-copy">
-              I am a Senior Software Quality Assurance Engineer with ~4 years of
-              dedicated QA experience in manual testing, API &amp; security
-              validation, performance testing, and Playwright automation —
-              supported by nearly two years of prior web development in ReactJS
-              and GIS applications.
-            </p>
-            <p className="lead-copy">
-              Across Wyxan, Alertli, OneScreen Solutions, weRplay, Emumba, and
-              Metavystic, I have combined risk-based testing, automated
-              regression suites, and AI-assisted QA workflows to help
-              engineering teams ship faster with higher release confidence.
-            </p>
+            <div className="hero-split">
+              <div className="hero-left">
+                <p className="section-label">Senior SQA Engineer</p>
+                <div className="hero-title-row">
+                  <span className="title-logo" aria-hidden="true">
+                    MA
+                  </span>
+                  <h2 className="hero-name">{PROFILE.name}</h2>
+                </div>
+                <p className="hero-tagline">
+                  ~4 years safeguarding quality across web, mobile, gaming, AI,
+                  and enterprise software
+                </p>
+                <p className="hero-sub">
+                  I design risk-based test strategies, Playwright automation
+                  suites, API &amp; security checks, and AI-assisted QA
+                  workflows — from sprint planning through production release.
+                </p>
 
-            <div className="hero-actions">
-              <a href="#projects" className="btn btn--primary">
-                View Selected Work
-              </a>
-              <a href="#contact" className="btn btn--secondary">
-                Get in Touch
-              </a>
+                <div className="hero-actions">
+                  <a href="#experience" className="btn btn--primary">
+                    <span>View My Experience</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </a>
+                  <a href="#contact" className="btn btn--secondary">
+                    <Mail size={15} aria-hidden="true" />
+                    <span>Contact Me</span>
+                  </a>
+                  <a
+                    href={PROFILE.resumeHref}
+                    download
+                    className="btn btn--ghost"
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    <span>Download Resume</span>
+                  </a>
+                </div>
+
+                <div className="hero-meta-row">
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="hero-social-btn"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                      <rect width="4" height="12" x="2" y="9" />
+                      <circle cx="4" cy="4" r="2" />
+                    </svg>
+                  </a>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="hero-social-btn"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                      <path d="M9 18c-4.51 2-5-2-7-2" />
+                    </svg>
+                  </a>
+                  <span className="hero-location-text">{PROFILE.location}</span>
+                </div>
+              </div>
+
+              <div className="hero-portrait-col">
+                <button
+                  type="button"
+                  className="hero-portrait-btn"
+                  onClick={(e) => {
+                    lastTriggerRef.current = e.currentTarget;
+                    setLightboxOpen(true);
+                  }}
+                  aria-label="Expand full portrait"
+                  title="Click to view full portrait"
+                >
+                  <img
+                    src={PROFILE.avatarSrc}
+                    alt={PROFILE.name}
+                    className="hero-portrait-img"
+                  />
+                </button>
+              </div>
             </div>
 
             <dl className="metrics-row">
