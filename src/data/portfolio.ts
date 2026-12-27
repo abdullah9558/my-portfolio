@@ -61,6 +61,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "SQA Engineer",
     company: "Wyxan",
     dates: "Dec 2026 – Present",
+    project: "Product: GuardOwl (AI Security Operations Platform)",
     bullets: [
       "Drive AI-assisted testing to improve test coverage, execution efficiency, and defect identification.",
       "Execute functional, regression, and risk-based testing across critical application workflows and business requirements.",
@@ -175,7 +176,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "guardowl-qa",
     category: "security",
-    organization: "GuardOwl",
+    organization: "Wyxan",
     outcome: "Web, iOS & Android QA",
     title: "GuardOwl — AI Security Operations Platform",
     description:
