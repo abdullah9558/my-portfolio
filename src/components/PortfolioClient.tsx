@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { CheckCircle2, Menu, X } from "lucide-react";
 import {
   CERTIFICATIONS,
   EXPERIENCE,
@@ -102,7 +102,9 @@ export function PortfolioClient() {
       new URLSearchParams(window.location.search).get("sent") === "1"
     ) {
       setFormStatus("sent");
-      setStatusMessage("Thanks for reaching out — your message has been sent.");
+      setStatusMessage(
+        "Thank you for your inquiry! I'll be sure to get back to you shortly."
+      );
     }
   }, []);
 
@@ -165,7 +167,9 @@ export function PortfolioClient() {
       }
 
       setFormStatus("sent");
-      setStatusMessage("Thanks for reaching out — your message has been sent.");
+      setStatusMessage(
+        "Thank you for your inquiry! I'll be sure to get back to you shortly."
+      );
       setName("");
       setEmail("");
       setCompany("");
@@ -752,7 +756,8 @@ export function PortfolioClient() {
                   }`}
                   aria-live="polite"
                 >
-                  {statusMessage}
+                  {formStatus === "sent" && <CheckCircle2 size={18} aria-hidden="true" />}
+                  <span>{statusMessage}</span>
                 </div>
               </form>
             </div>
