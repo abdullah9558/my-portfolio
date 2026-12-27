@@ -26,7 +26,7 @@ interface FormErrors {
 export function PortfolioClient() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("overview");
-  const [activeExpId, setActiveExpId] = useState<string>("alertli");
+  const [activeExpId, setActiveExpId] = useState<string>("wyxan");
   const [showAllExp, setShowAllExp] = useState<boolean>(false);
   const [activeProjectFilter, setActiveProjectFilter] =
     useState<ProjectFilterId>("all");
@@ -310,7 +310,7 @@ export function PortfolioClient() {
               and GIS applications.
             </p>
             <p className="lead-copy">
-              Across Alertli, OneScreen Solutions, weRplay, Emumba, and
+              Across Wyxan, Alertli, OneScreen Solutions, weRplay, Emumba, and
               Metavystic, I have combined risk-based testing, automated
               regression suites, and AI-assisted QA workflows to help
               engineering teams ship faster with higher release confidence.
@@ -384,7 +384,7 @@ export function PortfolioClient() {
                 className="toggle-text-btn"
                 onClick={() => setShowAllExp((prev) => !prev)}
               >
-                {showAllExp ? "Switch to tabbed view" : "View all 6 roles"}
+                {showAllExp ? "Switch to tabbed view" : "View all 7 roles"}
               </button>
             </div>
 

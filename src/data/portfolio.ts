@@ -55,6 +55,23 @@ export const METRICS = [
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
+    id: "wyxan",
+    tabLabel: "Wyxan",
+    role: "SQA Engineer",
+    company: "Wyxan",
+    dates: "Dec 2026 – Present",
+    bullets: [
+      "Drive AI-assisted testing to improve test coverage, execution efficiency, and defect identification.",
+      "Execute functional, regression, and risk-based testing across critical application workflows and business requirements.",
+      "Analyze test results to identify edge cases, functional gaps, and quality risks.",
+      "Manage the defect lifecycle, including investigation, documentation, prioritization, and fix verification.",
+      "Leverage AI-powered QA techniques to enhance test scenario generation and testing effectiveness.",
+      "Contribute to QA process optimization and improved release quality.",
+    ],
+    stack:
+      "AI-Assisted QA · Functional & Regression Testing · Risk-Based Testing · Defect Lifecycle · QA Process Optimization",
+  },
+  {
     id: "alertli",
     tabLabel: "Alertli",
     role: "Senior SQA Engineer",
