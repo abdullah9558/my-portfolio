@@ -327,12 +327,9 @@ export function PortfolioClient() {
             <div className="hero-split">
               <div className="hero-left">
                 <p className="section-label">Senior SQA Engineer</p>
-                <div className="hero-title-row">
-                  <span className="title-logo" aria-hidden="true">
-                    MA
-                  </span>
-                  <h2 className="hero-name">{PROFILE.name}</h2>
-                </div>
+                <h2 className="hero-name" style={{ marginTop: "0.65rem" }}>
+                  {PROFILE.name}
+                </h2>
                 <p className="hero-tagline">
                   ~4 years safeguarding quality across web, mobile, gaming, AI,
                   and enterprise software
