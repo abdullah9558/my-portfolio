@@ -173,6 +173,21 @@ export const PROJECT_FILTERS = [
 
 export const PROJECTS: ProjectItem[] = [
   {
+    id: "guardowl-qa",
+    category: "security",
+    organization: "GuardOwl",
+    outcome: "Web, iOS & Android QA",
+    title: "GuardOwl — AI Security Operations Platform",
+    description:
+      "End-to-end QA across the AI-powered security management ecosystem spanning the Guard Mobile App (iOS & Android), Security Hub command center, and real-time Client Portal.",
+    bullets: [
+      "Validated GPS check-ins, QR/NFC patrol checkpoints, live dispatch scheduling, and timekeeping/payroll workflows.",
+      "Tested AI-powered incident reporting, the Owly AI assistant, emergency panic alerts, and live client analytics portals.",
+    ],
+    stack:
+      "Web & Mobile QA · GPS & QR/NFC Patrols · AI Incident Reporting · Live Dispatch",
+  },
+  {
     id: "onescreen-qa",
     category: "automation",
     organization: "OneScreen Solutions",
