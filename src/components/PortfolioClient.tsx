@@ -115,7 +115,8 @@ export function PortfolioClient() {
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === activeProjectFilter);
 
-  function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     const nextErrors: FormErrors = {};
     if (!name.trim()) nextErrors.name = "Please enter your name.";
     if (!email.trim()) {
@@ -131,14 +132,52 @@ export function PortfolioClient() {
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      e.preventDefault();
       setFormStatus("error");
       setStatusMessage("Please fix the highlighted fields before sending.");
       return;
     }
 
     setFormStatus("submitting");
-    setStatusMessage("Submitting your message...");
+    setStatusMessage("Sending your message...");
+
+    try {
+      const res = await fetch(PROFILE.formAction, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: PROFILE.web3formsKey,
+          from_name: "Muhammad Abdullah Portfolio",
+          name: name.trim(),
+          email: email.trim(),
+          company: company.trim() || "Not specified",
+          subject: `[Portfolio] ${subject.trim()}`,
+          message: message.trim(),
+          botcheck: "",
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Submission failed");
+      }
+
+      setFormStatus("sent");
+      setStatusMessage("Thanks for reaching out — your message has been sent.");
+      setName("");
+      setEmail("");
+      setCompany("");
+      setSubject("");
+      setMessage("");
+      setErrors({});
+    } catch {
+      setFormStatus("error");
+      setStatusMessage(
+        `Could not submit right now. Please email ${PROFILE.email} directly.`
+      );
+    }
   }
 
   return (
@@ -568,14 +607,8 @@ export function PortfolioClient() {
               >
                 <input
                   type="hidden"
-                  name="_subject"
-                  value={subject.trim() ? `[Portfolio] ${subject.trim()}` : "New Portfolio Inquiry"}
-                />
-                <input type="hidden" name="_template" value="table" />
-                <input
-                  type="hidden"
-                  name="_next"
-                  value="https://abdullah9558.github.io/my-portfolio/?sent=1#contact"
+                  name="access_key"
+                  value={PROFILE.web3formsKey}
                 />
                 <div className="form-grid">
                   <div>

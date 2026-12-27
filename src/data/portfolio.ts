@@ -34,7 +34,8 @@ export const PROFILE = {
   avatarSrc: `${BASE_PATH}/profile.jpg`,
   fullPhotoSrc: `${BASE_PATH}/profile-full.jpg`,
   resumeHref: `${BASE_PATH}/Muhammad-Abdullah-Resume.pdf`,
-  formAction: "https://formsubmit.co/b0629e5c00ae52b674f54f933323980e",
+  formAction: "https://api.web3forms.com/submit",
+  web3formsKey: "15f8d761-e63a-404d-909b-d56a55a81033",
 };
 
 export const NAV_ITEMS = [
