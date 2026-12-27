@@ -273,22 +273,6 @@ export function PortfolioClient() {
       <aside className="sidebar" aria-label="Profile and navigation">
         <div className="sidebar-top">
           <div className="sidebar-profile">
-            <button
-              type="button"
-              className="avatar-trigger avatar-trigger--sidebar"
-              onClick={(e) => {
-                lastTriggerRef.current = e.currentTarget;
-                setLightboxOpen(true);
-              }}
-              aria-label="Expand profile picture"
-              title="Click to expand photo"
-            >
-              <img
-                src={PROFILE.avatarSrc}
-                alt={PROFILE.name}
-                className="sidebar-avatar"
-              />
-            </button>
             <h1 className="sidebar-name">{PROFILE.name}</h1>
             <p className="sidebar-role">{PROFILE.role}</p>
             <p className="sidebar-location">{PROFILE.location}</p>

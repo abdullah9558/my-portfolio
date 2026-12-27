@@ -222,7 +222,7 @@
     justify-content: space-between;
     border-right: 1px solid var(--border);
     background: var(--rail);
-    padding: 1.75rem;
+    padding: 2.25rem 1.85rem;
     overflow: hidden;
   }
 }
@@ -234,8 +234,8 @@
 .sidebar-profile {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .avatar-trigger {
