@@ -29,7 +29,7 @@ export const PROFILE = {
   email: "muhammadabdullah589@gmail.com",
   phone: "+92 318 191 7912",
   phoneHref: "tel:+923181917912",
-  linkedin: "https://www.linkedin.com/in/muhammad-abdullah-sqa/",
+  linkedin: "https://www.linkedin.com/in/abdullah955",
   github: "https://github.com/abdullah9558",
   avatarSrc: `${BASE_PATH}/profile.jpg`,
   fullPhotoSrc: `${BASE_PATH}/profile-full.jpg`,
